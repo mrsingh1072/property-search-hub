@@ -32,7 +32,9 @@ schema is at `/openapi.json`. The application source is `api/main.py`.
 | `POST /broker/auth` | Alias for broker code verification | Email and code; passwords rejected |
 | `GET /broker/me` | Current staff identity | Staff session |
 | `POST /admin/auth` | Admin username/password sign-in | Local environment credentials |
-| `GET /admin/brokers` | Review broker applications | Admin session |
+| `GET /admin/me` | Current administrator name and role | Admin session |
+| `GET /admin/brokers` | Up to 500 recent broker profiles, with `has_more` indicator | Admin session |
+| `GET /admin/brokers/{id}/reviews` | Latest 20 broker review audit entries | Admin session |
 | `POST /admin/brokers/{id}/review` | Approve, reject or suspend broker | Admin session |
 | `GET /broker/leads` | Broker lead list | Broker token |
 | `POST /upload` | Import broker CSV | Multipart file and broker token |

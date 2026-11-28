@@ -116,3 +116,16 @@ A public listing snapshot is retained if the listing is deleted later. Asset URL
 may stop working after their files are removed; the record still shows its details.
 Transactions cannot be edited by customers. Contact the administrator to correct
 an erroneous record; cancellation/refund workflows are outside this feature.
+
+## Admin Hub dashboard
+
+`/admin` is dedicated to broker access management. Its header contains the admin
+identity and sign-out action; it does not link to the broker console or customer
+workspace. The dashboard includes status totals, search by name/email/phone/agency,
+status filters, verification details and the latest 20 review records per broker.
+
+Approval/reactivation requires the administrator to confirm identity and contact
+verification in the review dialog. Optional notes are stored in the existing
+review audit table. Rejecting or suspending an account uses the same protected
+review API. Counts and search cover at most the 500 most recent profiles; a notice
+appears if additional profiles are outside this view. No new migration is needed.

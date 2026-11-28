@@ -177,6 +177,18 @@ async def admin_page():
     return HTMLResponse((TEMPLATES / 'admin_brokers.html').read_text(encoding='utf-8'))
 
 
+@router.get('/admin/me')
+def admin_identity():
+    principal = staff_auth.require_admin()
+    return {'name': principal.name, 'role': 'admin'}
+
+
+@router.get('/static/admin-dashboard.js')
+async def admin_dashboard_script():
+    return Response((Path(__file__).parent / 'static' / 'admin_dashboard.js').read_text(encoding='utf-8'),
+                    media_type='application/javascript', headers={'Cache-Control': 'no-cache'})
+
+
 @router.get('/admin/brokers')
 def list_applications(status: str = ''):
     staff_auth.require_admin()
@@ -186,13 +198,32 @@ def list_applications(status: str = ''):
         query = staff_auth.service_client().table('brokers').select('*').order('created_at', desc=True)
         if status:
             query = query.eq('approval_status', status)
-        rows = query.limit(500).execute().data or []
+        rows = query.limit(501).execute().data or []
+        has_more = len(rows) > 500
+        rows = rows[:500]
         profiles = [{**public_profile(row), 'verification_reference': row.get('verification_reference'),
                      'has_account': bool(row.get('auth_user_id')), 'reviewed_by': row.get('reviewed_by')}
                     for row in rows]
     except Exception:
         raise HTTPException(503, 'Broker review is unavailable. Apply migration 007 in Supabase.')
-    return {'brokers': profiles}
+    return {'brokers': profiles, 'has_more': has_more}
+
+
+@router.get('/admin/brokers/{broker_id}/reviews')
+def broker_review_history(broker_id: str):
+    staff_auth.require_admin()
+    try:
+        client = staff_auth.service_client()
+        broker = client.table('brokers').select('id').eq('id', broker_id).limit(1).execute().data
+        if not broker:
+            raise HTTPException(404, 'Broker account not found')
+        rows = (client.table('broker_reviews').select('action,reviewer,note,created_at')
+                .eq('broker_id', broker_id).order('created_at', desc=True).limit(20).execute().data or [])
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(503, 'Review history is unavailable. Please try again.')
+    return {'reviews': [{key: row.get(key) for key in ('action', 'reviewer', 'note', 'created_at')} for row in rows]}
 
 
 @router.post('/admin/brokers/{broker_id}/review')
