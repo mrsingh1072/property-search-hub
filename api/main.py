@@ -806,7 +806,7 @@ async def broker_meetings_page():
 """
     scripts = """<script>
 async function load(){
-  const t=tok();if(!t){document.getElementById('mtgs').innerHTML='<p style="color:#94a3b8">Enter broker token in sidebar.</p>';return;}
+  const t=tok();if(!t){document.getElementById('mtgs').innerHTML='<p style="color:#94a3b8">Please sign in again to load your workspace.</p>';return;}
   const st=document.getElementById('f-status').value;
   const r=await fetch('/broker/meetings/api?token='+encodeURIComponent(t)+(st?'&status='+st:''));
   const d=await r.json(); const ms=d.meetings||[];
@@ -1566,7 +1566,7 @@ async def readiness():
 # ── Public property browse page ───────────────────────────────────────────────
 
 def _broker_page(title: str, content: str, active: str = "", hdr_extra: str = "", scripts: str = "") -> str:
-    """Render a broker page using the shared sidebar shell template."""
+    """Render a broker page using the shared workspace navigation template."""
     tmpl = (_TEMPLATES_DIR / "broker_base.html").read_text(encoding="utf-8")
     flags = {"DASH":"","PIPE":"","ANAL":"","MEET":"","LIST":"","ADD":"","UPL":""}
     if active in flags:
@@ -1726,7 +1726,7 @@ async def broker_pipeline_page():
 const STAGES=["new","contacted","visit","met","negotiating","won","waiting","lost"];
 let _leads=[];
 async function loadPipe(){
-  const t=tok();if(!t){document.querySelector('.kboard').innerHTML='<p style="color:#94a3b8;padding:20px">Enter broker token in the sidebar.</p>';return;}
+  const t=tok();if(!t){document.querySelector('.kboard').innerHTML='<p style="color:#94a3b8;padding:20px">Please sign in again to load your workspace.</p>';return;}
   const r=await fetch('/broker/leads?token='+encodeURIComponent(t)+'&status=all');
   const d=await r.json(); _leads=d.leads||[];
   render();
@@ -1906,48 +1906,50 @@ async def broker_mark_sold(property_id: str, req: PropertySold):
 @app.get("/broker", response_class=HTMLResponse)
 async def broker_dashboard():
     content = """
-<div class="grid-3" id="stats"></div>
-<div style="margin-top:20px">
-  <h2 style="font-size:15px;font-weight:700;color:#334155;margin-bottom:12px">Recent Leads</h2>
-  <div id="leads-wrap"></div>
-</div>
+<section class="dashboard-intro" aria-labelledby="workspace-welcome">
+  <div><h2 id="workspace-welcome">A clearer view of your business</h2><p>Keep your listings up to date, follow up with customers and plan your next property visit.</p></div>
+  <span class="workspace-badge"><i class="ph ph-seal-check" aria-hidden="true"></i> Verified broker workspace</span>
+</section>
+<section class="dashboard-stats" id="stats" aria-label="Business summary" aria-live="polite"><p>Loading your summary…</p></section>
+<nav class="dashboard-actions" aria-label="Quick actions">
+  <a class="workspace-action" href="/broker/listings"><span class="action-icon"><i class="ph ph-house-line" aria-hidden="true"></i></span><span><strong>Manage listings</strong><small>Update your properties and availability</small></span><span class="action-arrow" aria-hidden="true">→</span></a>
+  <a class="workspace-action" href="/broker/pipeline"><span class="action-icon"><i class="ph ph-users" aria-hidden="true"></i></span><span><strong>Follow up with leads</strong><small>Move each conversation forward</small></span><span class="action-arrow" aria-hidden="true">→</span></a>
+  <a class="workspace-action" href="/broker/meetings"><span class="action-icon"><i class="ph ph-calendar-check" aria-hidden="true"></i></span><span><strong>Plan your visits</strong><small>Review upcoming customer meetings</small></span><span class="action-arrow" aria-hidden="true">→</span></a>
+</nav>
+<section aria-labelledby="recent-leads-title">
+  <div class="section-heading"><h2 id="recent-leads-title">Recent leads</h2><a href="/broker/pipeline">View pipeline →</a></div>
+  <div class="leads-panel" id="leads-wrap" aria-live="polite"><div class="workspace-empty"><p>Loading your recent leads…</p></div></div>
+</section>
 """
     scripts = """<script>
+function dashText(value){const element=document.createElement('span');element.textContent=String(value??'—');return element.innerHTML;}
 async function loadDash(){
-  const t=tok(); if(!t){document.getElementById('stats').innerHTML='<p style="color:#94a3b8;font-size:14px;grid-column:1/-1">Enter your broker token in the sidebar to load data.</p>';return;}
-  const [aRes, lRes] = await Promise.all([
-    fetch('/broker/analytics?token='+encodeURIComponent(t)),
-    fetch('/broker/leads?token='+encodeURIComponent(t)+'&status=all')
-  ]);
-  if(!aRes.ok){document.getElementById('stats').innerHTML='<p style="color:#dc2626;grid-column:1/-1">Invalid token.</p>';return;}
-  const a=await aRes.json(), l=await lRes.json();
-  const leads=l.leads||[];
-  document.getElementById('stats').innerHTML=`
-    <div class="stat"><div class="stat-val">${a.leads_total||0}</div><div class="stat-lbl">Total Leads</div></div>
-    <div class="stat"><div class="stat-val">${a.leads_this_week||0}</div><div class="stat-lbl">This Week</div></div>
-    <div class="stat"><div class="stat-val">${a.conversion_rate||0}%</div><div class="stat-lbl">Conversion</div></div>
-    <div class="stat"><div class="stat-val">${a.properties_total||0}</div><div class="stat-lbl">Properties</div></div>
-    <div class="stat"><div class="stat-val">${a.properties_available||0}</div><div class="stat-lbl">Available</div></div>
-    <div class="stat"><div class="stat-val">${a.properties_sold||0}</div><div class="stat-lbl">Sold/Booked</div></div>
-  `;
-  const STATUS_COLOR={'new':'badge-new','contacted':'badge-new','visit':'badge-visit','won':'badge-won','lost':'badge-lost','waiting':'badge-wait','met':'badge-visit','negotiating':'badge-amber'};
-  const rows=leads.slice(0,8).map(l=>`<tr>
-    <td><b>${l.name||'—'}</b></td>
-    <td><a href="tel:${l.phone||''}" style="color:#059669;font-weight:600">${l.phone||'—'}</a></td>
-    <td>${l.preferred_area||'—'}</td>
-    <td>${l.budget_max?fmt(l.budget_max):'—'}</td>
-    <td><span class="badge ${STATUS_COLOR[l.status]||'badge-wait'}">${l.status||'new'}</span></td>
-    <td><a href="https://wa.me/91${(l.phone||'').replace(/[^0-9]/g,'')}" target="_blank" style="color:#059669;font-weight:600;text-decoration:none">WhatsApp</a></td>
-  </tr>`).join('');
-  document.getElementById('leads-wrap').innerHTML=leads.length?
-    '<div class="card"><table class="table"><thead><tr><th>Name</th><th>Phone</th><th>Area</th><th>Budget</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
-    +'<p style="text-align:center;margin-top:10px"><a href="/broker/pipeline" style="color:var(--brand);font-size:13px;font-weight:600">View all leads in pipeline →</a></p>'
-    :'<p style="color:#94a3b8;font-size:14px">No leads yet.</p>';
+  const stats=document.getElementById('stats'),wrap=document.getElementById('leads-wrap');
+  try{
+    const [aRes,lRes]=await Promise.all([fetch('/broker/analytics'),fetch('/broker/leads?status=all')]);
+    if(!aRes.ok||!lRes.ok)throw new Error('Could not load your workspace');
+    const a=await aRes.json(),l=await lRes.json(),leads=l.leads||[];
+    const metrics=[['Total leads',a.leads_total],['New this week',a.leads_this_week],['Conversion',(a.conversion_rate||0)+'%'],['Your properties',a.properties_total],['Available',a.properties_available],['Sold / booked',a.properties_sold]];
+    stats.innerHTML=metrics.map(([label,value])=>`<div class="stat"><div class="stat-val">${dashText(value??0)}</div><div class="stat-lbl">${label}</div></div>`).join('');
+    const colors={new:'badge-new',contacted:'badge-new',visit:'badge-visit',won:'badge-won',lost:'badge-lost',waiting:'badge-wait',met:'badge-visit',negotiating:'badge-visit'};
+    if(!leads.length){wrap.innerHTML='<div class="workspace-empty"><span class="action-icon"><i class="ph ph-users" aria-hidden="true"></i></span><h3>Your next connection starts here</h3><p>New customer enquiries will appear here. Keep your listings current so customers can find their next home.</p></div>';return;}
+    const rows=leads.slice(0,8).map(lead=>{
+      const phone=String(lead.phone||'').replace(/[^0-9+]/g,'');
+      const digits=phone.replace(/[^0-9]/g,'');
+      const whatsapp=digits.length===10?'91'+digits:digits;
+      return `<tr><td><b>${dashText(lead.name)}</b></td><td>${phone?`<a href="tel:${phone}" style="color:var(--brand)">${dashText(lead.phone)}</a>`:'—'}</td><td>${dashText(lead.preferred_area)}</td><td>${lead.budget_max?dashText(fmt(lead.budget_max)):'—'}</td><td><span class="badge ${colors[lead.status]||'badge-wait'}">${dashText(lead.status||'new')}</span></td><td>${whatsapp?`<a href="https://wa.me/${whatsapp}" target="_blank" rel="noopener noreferrer" style="color:var(--brand);font-weight:600">WhatsApp ↗</a>`:'—'}</td></tr>`;
+    }).join('');
+    wrap.innerHTML='<div class="table-scroll"><table class="table"><thead><tr><th>Name</th><th>Phone</th><th>Area</th><th>Budget</th><th>Status</th><th>Contact</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }catch(error){
+    stats.innerHTML='<p class="dashboard-error" role="alert">We couldn’t load your summary. Please try again.</p>';
+    wrap.innerHTML='<div class="workspace-empty"><h3>Your workspace is temporarily unavailable</h3><p>Check your connection, then reload your data.</p><button class="btn btn-primary" type="button" id="retry-dashboard" style="margin-top:16px">Try again</button></div>';
+    document.getElementById('retry-dashboard').addEventListener('click',loadDash);
+  }
 }
 loadDash();
 </script>"""
-    return _broker_page("Dashboard", content, active="DASH",
-        hdr_extra='<a href="/broker/pipeline" class="btn btn-primary" style="font-size:12px;padding:7px 14px"><i class="ph ph-funnel"></i> Open Pipeline</a>',
+    return _broker_page("Overview", content, active="DASH",
+        hdr_extra='<a href="/broker/add" class="btn btn-primary"><i class="ph ph-plus" aria-hidden="true"></i> Add property</a>',
         scripts=scripts)
 
 
@@ -2008,7 +2010,7 @@ async def broker_list_documents(property_id: str):
 
 @app.get("/broker/add", response_class=HTMLResponse)
 async def broker_add_page():
-    # Inline the add-property form inside the sidebar shell
+    # Inline the add-property form inside the broker workspace
     content = """
 <div class="page-sm" style="padding:0">
 <div class="card card-body">
@@ -2430,7 +2432,7 @@ async def broker_analytics_visual():
 // Cohesive emerald-led palette (no rainbow) to match the rest of the app.
 const C=['#0f7a52','#3fb984','#c8892a','#0b5c3d','#8d998f','#12211b','#e0b15e','#4a5a52'];
 async function loadAnalytics(){
-  const t=tok();if(!t){document.getElementById('kpis').innerHTML='<p style="color:#94a3b8;grid-column:1/-1">Enter broker token in sidebar.</p>';return;}
+  const t=tok();if(!t){document.getElementById('kpis').innerHTML='<p style="color:#94a3b8;grid-column:1/-1">Please sign in again to load your workspace.</p>';return;}
   const r=await fetch('/api/broker/analytics/charts?token='+encodeURIComponent(t));
   if(!r.ok){document.getElementById('kpis').innerHTML='<p style="color:#c0492f;grid-column:1/-1">Invalid token.</p>';return;}
   const d=await r.json();

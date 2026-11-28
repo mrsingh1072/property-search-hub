@@ -7,110 +7,83 @@
 <link href="/static/shared.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <style>
-/* ── Broker shell ── */
-.shell{display:flex;min-height:100vh}
-.sidebar{
-  width:224px;flex-shrink:0;background:var(--slate-900);color:#c7d2cb;
-  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto
-}
-.sb-brand{padding:20px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
-.sb-brand .sb-dot{width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:18px}
-.sb-brand-name{font-family:var(--display);font-size:18px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.1}
-.sb-brand-sub{font-size:11px;color:#7f8f86;margin-top:1px}
-.sb-user{margin:12px 10px 0;padding:10px 12px;background:rgba(255,255,255,.06);
-  border-radius:10px;display:flex;align-items:center;gap:9px}
-.sb-user i{font-size:18px;color:#7fdcae;flex-shrink:0}
-.sb-user .su-t{flex:1;min-width:0}
-.sb-user .su-name{font-size:13px;font-weight:600;color:#e2e8f0}
-.sb-user .su-role{font-size:11px;color:#7f8f86}
-.sb-user .su-out{background:none;border:none;color:#9aa79f;cursor:pointer;font-size:17px;
-  display:flex;align-items:center;padding:4px;border-radius:6px;transition:all .12s}
-.sb-user .su-out:hover{color:#fff;background:rgba(255,255,255,.08)}
-.sb-nav{padding:10px 0;flex:1}
-.sb-section{font-size:10px;font-weight:700;color:#5c6b62;text-transform:uppercase;
-  letter-spacing:.08em;padding:14px 16px 4px}
-.sb-link{display:flex;align-items:center;gap:11px;padding:10px 16px;font-size:13px;
-  font-weight:500;color:#9aa79f;text-decoration:none;transition:all .12s;border-left:3px solid transparent}
-.sb-link:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
-.sb-link.active{background:rgba(15,122,82,.22);color:#7fdcae;border-left-color:var(--brand);font-weight:600}
-.sb-link .ic{width:18px;text-align:center;flex-shrink:0;font-size:17px;line-height:1}
-.sb-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,.06);font-size:11px;color:#5c6b62}
-.sb-footer a{color:#5c6b62;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.sb-footer a:hover{color:#9aa79f}
-
-/* ── Main content ── */
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
-.main-hdr{background:var(--white);border-bottom:1px solid var(--slate-200);padding:0 24px;
-  height:60px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm)}
-.main-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--slate-900);flex:1;letter-spacing:-.01em}
-.main-body{flex:1;padding:20px 24px;overflow-y:auto}
-
-/* Mobile sidebar toggle */
-.mob-toggle{display:none;position:fixed;bottom:20px;right:20px;width:50px;height:50px;
-  background:var(--brand);color:#fff;border:none;border-radius:50%;font-size:22px;
-  box-shadow:0 4px 16px rgba(15,122,82,.4);cursor:pointer;z-index:200;
-  align-items:center;justify-content:center}
-
-@media(max-width:768px){
-  .sidebar{position:fixed;left:-220px;top:0;z-index:100;transition:left .25s;height:100%}
-  .sidebar.open{left:0}
-  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99}
-  .overlay.show{display:block}
-  .mob-toggle{display:flex}
-  .main-body{padding:14px 14px}
-}
+/* Broker workspace shares the customer palette and top navigation. */
+.shell{min-height:100dvh}
+.broker-header{background:var(--paper);border-bottom:1px solid var(--slate-200)}
+.broker-nav{max-width:1320px;margin:auto;padding:18px 28px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.broker-brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--slate-900);flex-shrink:0}
+.broker-mark{width:42px;height:42px;border-radius:13px;background:var(--brand);color:white;display:grid;place-items:center;font:700 23px var(--display)}
+.broker-brand strong{display:block;font:700 21px var(--display);letter-spacing:-.02em}
+.broker-brand small{display:block;font-size:12px;color:var(--slate-500)}
+.workspace-nav{display:flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:wrap}
+.workspace-link,.nav-menu summary{display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border-radius:11px;text-decoration:none;color:var(--slate-500);font-size:13px;font-weight:600;cursor:pointer;min-height:42px}
+.workspace-link:hover,.nav-menu summary:hover{background:var(--slate-100);color:var(--brand)}
+.workspace-link.active{color:var(--brand);background:var(--brand-lt)}
+.nav-menu{position:relative}.nav-menu summary{list-style:none}.nav-menu summary::-webkit-details-marker{display:none}
+.menu-panel{position:absolute;right:0;top:calc(100% + 8px);background:white;border:1px solid var(--slate-200);border-radius:16px;padding:8px;min-width:220px;box-shadow:var(--shadow-lg);z-index:120}
+.menu-panel a,.menu-panel button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 12px;border:0;border-radius:9px;background:white;color:var(--slate-700);text-decoration:none;font:500 13px 'General Sans',system-ui,sans-serif;text-align:left;cursor:pointer}
+.menu-panel a:hover,.menu-panel button:hover,.menu-panel a.active{background:var(--brand-lt);color:var(--brand)}
+.menu-panel hr{border:0;border-top:1px solid var(--slate-200);margin:6px}
+.account-menu summary{background:var(--brand);color:white;max-width:200px;box-shadow:0 4px 12px rgba(15,122,82,.14)}
+.account-menu summary:hover{background:var(--brand-dk);color:white}.su-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-info{padding:10px 12px;color:var(--brand);font-size:12px;font-weight:600}
+.main{max-width:1320px;margin:auto;min-width:0;padding:30px 28px 48px}
+.main-hdr{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap}
+.page-eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:5px}
+.main-title{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.main-body{min-width:0}.main-body .input:focus{box-shadow:0 0 0 3px rgba(15,122,82,.14)}
+.main-body .grid-2,.main-body .grid-3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.btn{border-radius:11px;min-height:42px}.btn-primary{box-shadow:0 4px 12px rgba(15,122,82,.12)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.dashboard-intro{display:flex;justify-content:space-between;align-items:center;gap:20px;background:var(--brand-lt);border:1px solid #d1e6d9;border-radius:20px;padding:24px;margin-bottom:22px}
+.dashboard-intro h2{font:600 23px var(--display);letter-spacing:-.02em;margin-bottom:6px}.dashboard-intro p{font-size:14px;color:var(--slate-500);max-width:620px}
+.workspace-badge{display:inline-flex;align-items:center;gap:6px;color:var(--brand);font-size:12px;font-weight:600;white-space:nowrap}
+.dashboard-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.dashboard-stats .stat{padding:20px 18px;box-shadow:none}.dashboard-stats .stat-val{color:var(--brand);font-size:30px}.dashboard-stats .stat-lbl{text-transform:none;letter-spacing:0;font-size:12px}
+.dashboard-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:28px}
+.workspace-action{display:flex;align-items:center;gap:14px;padding:20px;background:white;border:1px solid var(--slate-200);border-radius:16px;text-decoration:none;color:var(--slate-900);transition:border-color .15s}
+.workspace-action:hover{border-color:var(--brand)}.action-icon{width:42px;height:42px;border-radius:12px;background:var(--brand-lt);color:var(--brand);display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.workspace-action strong{font-size:14px;display:block}.workspace-action small{font-size:12px;color:var(--slate-500);display:block;margin-top:3px}.action-arrow{color:var(--brand);margin-left:auto}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.section-heading h2{font:600 19px var(--display)}.section-heading a{color:var(--brand);text-decoration:none;font-size:13px;font-weight:600}
+.leads-panel{background:white;border:1px solid var(--slate-200);border-radius:18px;overflow:hidden}.table-scroll{max-width:100%;overflow:auto}
+.workspace-empty{text-align:center;padding:40px 20px}.workspace-empty .action-icon{margin:0 auto 14px}.workspace-empty h3{font-size:16px;margin-bottom:7px}.workspace-empty p{font-size:14px;color:var(--slate-500);max-width:430px;margin:auto}
+.dashboard-error{color:var(--red);font-size:14px;grid-column:1/-1;padding:16px;background:var(--red-lt);border-radius:12px}
+@media(max-width:1100px){.broker-nav{gap:14px}.workspace-nav{order:3;width:100%;margin:0}.account-menu{margin-left:auto}.dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.broker-nav{padding:16px;gap:12px}.broker-brand strong{font-size:19px}.broker-brand small{font-size:11px}.account-menu summary{max-width:130px;padding:10px}.workspace-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.workspace-link,.nav-menu summary{font-size:12px;padding:9px;white-space:nowrap;justify-content:center}.workspace-nav>.nav-menu{position:static}.workspace-nav .menu-panel{right:16px;left:16px;top:auto;margin-top:8px;min-width:0}.main{padding:24px 16px 36px}.main-title{font-size:26px}.dashboard-intro{padding:20px;align-items:flex-start;flex-direction:column;gap:12px}.dashboard-intro h2{font-size:21px}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dashboard-stats .stat{padding:18px 14px}.dashboard-actions{grid-template-columns:1fr;gap:10px}.workspace-action{padding:16px}.section-heading h2{font-size:18px}}
 </style>
 </head>
 <body>
-<div id="overlay" class="overlay" onclick="closeSb()"></div>
-
 <div class="shell">
-  <nav class="sidebar" id="sidebar">
-    <div class="sb-brand">
-      <div class="sb-dot">A</div>
-      <div><div class="sb-brand-name">ApnaGhar Broker</div>
-      <div class="sb-brand-sub">Real Estate Console</div></div>
+  <header class="broker-header">
+    <div class="broker-nav">
+      <a class="broker-brand" href="/broker" aria-label="ApnaGhar broker home"><span class="broker-mark">A</span><span><strong>ApnaGhar</strong><small>Broker workspace · Patna</small></span></a>
+      <nav class="workspace-nav" aria-label="Broker navigation">
+        <a class="workspace-link {{A_DASH}}" href="/broker">Overview</a>
+        <a class="workspace-link {{A_LIST}}" href="/broker/listings">My listings</a>
+        <a class="workspace-link {{A_PIPE}}" href="/broker/pipeline">Pipeline</a>
+        <a class="workspace-link {{A_MEET}}" href="/broker/meetings">Visits</a>
+        <a class="workspace-link {{A_ANAL}}" href="/broker/analytics/visual">Analytics</a>
+        <details class="nav-menu"><summary>Tools <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+          <div class="menu-panel">
+            <a class="{{A_ADD}}" href="/broker/add"><i class="ph ph-plus-circle" aria-hidden="true"></i>Add property</a>
+            <a class="{{A_UPL}}" href="/broker/upload"><i class="ph ph-upload-simple" aria-hidden="true"></i>Import CSV</a>
+            <a href="https://calendar.google.com" target="_blank" rel="noopener noreferrer"><i class="ph ph-calendar-dots" aria-hidden="true"></i>Google Calendar ↗</a>
+            <hr>
+            <a href="/properties/browse" target="_blank" rel="noopener noreferrer"><i class="ph ph-eye" aria-hidden="true"></i>Customer view ↗</a>
+            <a href="/chat"><i class="ph ph-chat-circle-dots" aria-hidden="true"></i>Chat preview</a>
+          </div>
+        </details>
+      </nav>
+      <details class="nav-menu account-menu"><summary><i class="ph ph-user-circle" aria-hidden="true"></i><span class="su-name">Broker</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+        <div class="menu-panel"><div class="account-info su-role">Verified broker</div><button type="button" onclick="logoutBroker()"><i class="ph ph-sign-out" aria-hidden="true"></i>Sign out</button></div>
+      </details>
     </div>
-    <div class="sb-user">
-      <i class="ph ph-user-circle"></i>
-      <div class="su-t"><div class="su-name">Broker</div><div class="su-role">Signed in</div></div>
-      <button class="su-out" title="Log out" onclick="logoutBroker()"><i class="ph ph-sign-out"></i></button>
-    </div>
-    <div class="sb-nav">
-      <div class="sb-section">Overview</div>
-      <a class="sb-link {{A_DASH}}" href="/broker"><i class="ic ph ph-gauge"></i> Dashboard</a>
-      <a class="sb-link {{A_PIPE}}" href="/broker/pipeline"><i class="ic ph ph-funnel"></i> Pipeline</a>
-      <a class="sb-link {{A_ANAL}}" href="/broker/analytics/visual"><i class="ic ph ph-chart-line-up"></i> Analytics</a>
-      <div class="sb-section">Visits & Calendar</div>
-      <a class="sb-link {{A_MEET}}" href="/broker/meetings"><i class="ic ph ph-calendar-check"></i> Meetings</a>
-      <a class="sb-link" href="https://calendar.google.com" target="_blank"><i class="ic ph ph-calendar-dots"></i> Google Calendar</a>
-      <div class="sb-section">Properties</div>
-      <a class="sb-link {{A_LIST}}" href="/broker/listings"><i class="ic ph ph-house-line"></i> My Listings</a>
-      <a class="sb-link {{A_ADD}}" href="/broker/add"><i class="ic ph ph-plus-circle"></i> Add Property</a>
-      <a class="sb-link {{A_UPL}}" href="/broker/upload"><i class="ic ph ph-upload-simple"></i> Upload CSV</a>
-      <div class="sb-section">Buyers</div>
-      <a class="sb-link" href="/properties/browse" target="_blank"><i class="ic ph ph-eye"></i> Customer View</a>
-      <a class="sb-link" href="/chat"><i class="ic ph ph-chat-circle-dots"></i> Chat Preview</a>
-    </div>
-    <div class="sb-footer">
-      <a href="/health" target="_blank"><i class="ph ph-circle-fill" style="color:#3fb984;font-size:9px"></i> Server status</a>
-    </div>
-  </nav>
-
-  <div class="main">
-    <div class="main-hdr">
-      <button class="btn btn-ghost" style="display:none;padding:6px 10px" id="mob-menu" onclick="openSb()"><i class="ph ph-list"></i></button>
-      <div class="main-title">{{TITLE}}</div>
-      <div id="hdr-extra">{{HDR_EXTRA}}</div>
-    </div>
-    <div class="main-body" id="main-body">
-      {{CONTENT}}
-    </div>
-  </div>
+  </header>
+  <main class="main">
+    <div class="main-hdr"><div><p class="page-eyebrow">Your workspace</p><h1 class="main-title">{{TITLE}}</h1></div><div id="hdr-extra">{{HDR_EXTRA}}</div></div>
+    <div class="main-body" id="main-body">{{CONTENT}}</div>
+  </main>
 </div>
-
-<button class="mob-toggle" onclick="openSb()"><i class="ph ph-list"></i></button>
 
 <div id="toast"></div>
 
@@ -134,10 +107,12 @@ window.addEventListener('DOMContentLoaded',async()=>{
   try{const response=await fetch('/broker/me');if(!response.ok)return;const staff=await response.json();document.querySelector('.su-name').textContent=staff.name;document.querySelector('.su-role').textContent=staff.role==='admin'?'ApnaGhar admin':'Verified broker';
   if(staff.role==='admin'){['/broker/add','/broker/upload'].forEach(path=>{const item=document.querySelector('a[href="'+path+'"]');if(item)item.hidden=true;});}}
   catch(error){location.replace('/broker/login');}
-  if(window.innerWidth<=768)document.getElementById('mob-menu').style.display='flex';
 });
-function openSb(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('show');}
-function closeSb(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+const navMenus=[...document.querySelectorAll('.nav-menu')];
+navMenus.forEach(menu=>menu.addEventListener('toggle',()=>{if(menu.open)navMenus.forEach(other=>{if(other!==menu)other.open=false;});}));
+document.addEventListener('click',event=>{navMenus.forEach(menu=>{if(!menu.contains(event.target))menu.open=false;});});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')navMenus.forEach(menu=>{if(menu.open){menu.open=false;menu.querySelector('summary').focus();}});});
+document.querySelectorAll('.workspace-link.active,.menu-panel a.active').forEach(link=>link.setAttribute('aria-current','page'));
 function toast(msg,ok=true){const t=document.getElementById('toast');t.textContent=msg;t.style.background=ok?'#0f7a52':'#c0492f';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
 function fmt(p){if(!p)return'POA';const c=p/1e7;return c>=1?'₹'+c.toFixed(2)+' Cr':'₹'+(p/1e5).toFixed(0)+' L';}
 </script>
