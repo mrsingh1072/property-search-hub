@@ -1,0 +1,44 @@
+<style>
+.property-form-card{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--slate-200);border-radius:22px;padding:32px;box-shadow:0 18px 44px rgba(18,33,27,.08)}
+.form-brand{display:flex;align-items:center;gap:11px;margin-bottom:22px}.form-brand strong{display:block;font:700 20px var(--display)}.form-brand small{display:block;color:var(--slate-500);font-size:12px}
+.property-form-card h2{font:700 26px var(--display);letter-spacing:-.02em;margin-bottom:8px}.form-description{font-size:14px;color:var(--slate-500);margin-bottom:24px}
+.property-section{border:0;padding:0;margin:0 0 24px;min-width:0}.property-section legend{font-size:15px;font-weight:700;margin-bottom:12px;width:100%}.property-section+.property-section{border-top:1px solid var(--slate-200);padding-top:22px}
+.property-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.property-form-grid .wide{grid-column:1/-1}
+.property-form-card label{display:block;font-size:12.5px;font-weight:600;color:var(--slate-500);margin-bottom:6px}.property-form-card .input{border-radius:12px;padding:12px 13px;font:inherit;font-size:14px;min-height:44px}.property-form-card textarea.input{min-height:100px}
+.form-help{color:var(--slate-500);font-size:12px;margin-top:8px}.photo-picker{border:1.5px dashed #a9cabb;background:var(--slate-50);border-radius:16px;padding:20px}.photo-picker input{display:block;font:inherit;font-size:13px;width:100%;margin-top:12px}.photo-picker input::file-selector-button{border:0;border-radius:9px;padding:10px 14px;margin-right:10px;color:var(--brand);background:var(--brand-lt);font:inherit;font-weight:600;cursor:pointer}
+.photo-previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:14px}.photo-preview{border:1px solid var(--slate-200);border-radius:12px;overflow:hidden;min-width:0}.photo-preview img{display:block;width:100%;height:100px;object-fit:cover}.photo-caption{padding:8px;font-size:11px;color:var(--slate-500)}.photo-caption span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.photo-caption button{margin-top:5px;background:none;border:0;font:inherit;color:var(--red);cursor:pointer;padding:4px 0}.photo-caption button:disabled{opacity:.5;cursor:default}
+.form-feedback{font-size:13px;line-height:1.6;margin-top:14px;white-space:pre-line}.form-feedback.error{color:var(--red)}.form-feedback.success{color:var(--brand)}.property-form-card .publish-button{width:100%;padding:14px;font-size:15px;box-shadow:0 8px 22px rgba(15,122,82,.22);border-radius:12px}.form-success-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.form-success-actions[hidden]{display:none}
+@media(max-width:640px){.property-form-card{padding:24px 18px}.property-form-grid{grid-template-columns:1fr}.property-form-card h2{font-size:23px}.photo-picker{padding:16px}}
+</style>
+<section class="property-form-card" aria-labelledby="property-form-title">
+  <div class="form-brand"><span class="broker-mark" aria-hidden="true">A</span><span><strong>ApnaGhar</strong><small>Your Patna broker workspace</small></span></div>
+  <h2 id="property-form-title">Introduce your next listing</h2>
+  <p class="form-description">Add the details and photos customers need to picture their next home. Fields marked * are required.</p>
+  <form id="property-form">
+    <fieldset class="property-section" id="photo-section">
+      <legend>Property photos</legend>
+      <div class="photo-picker"><label for="property-photos">Choose photos for your listing</label><p class="form-help" id="photo-help">JPEG, PNG or WebP · up to 10 photos · 5 MB each. The first photo becomes the cover customers see. You can also add photos later.</p><input id="property-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photo-help photo-feedback"></div>
+      <p id="photo-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+      <div id="photo-previews" class="photo-previews"></div>
+    </fieldset>
+    <fieldset class="property-section" id="property-details"><legend>Listing details</legend>
+      <div class="property-form-grid">
+        <div><label for="f-type">Property type *</label><select id="f-type" class="input" required><option>Flat</option><option>Independent House</option><option>Villa</option><option>Builder Floor</option><option>Plot</option><option>Shop</option><option>Office</option></select></div>
+        <div><label for="f-bhk">Bedrooms (BHK)</label><input id="f-bhk" class="input" type="number" min="1" max="10" step="1" placeholder="e.g. 3"></div>
+        <div><label for="f-price">Price (₹) *</label><input id="f-price" class="input" type="number" min="1" step="1" placeholder="e.g. 8500000" required></div>
+        <div><label for="f-sqft">Built-up area (sq ft)</label><input id="f-sqft" class="input" type="number" min="1" step="any" placeholder="e.g. 1200"></div>
+        <div><label for="f-area">Area / locality *</label><input id="f-area" class="input" maxlength="150" placeholder="e.g. Boring Road" required></div>
+        <div><label for="f-city">City</label><input id="f-city" class="input" value="Patna" readonly></div>
+        <div class="wide"><label for="f-addr">Full address *</label><input id="f-addr" class="input" maxlength="500" placeholder="Building, street and locality" required></div>
+        <div><label for="f-furn">Furnishing</label><select id="f-furn" class="input"><option>Unfurnished</option><option>Semi-Furnished</option><option>Furnished</option></select></div>
+        <div><label for="f-txn">Transaction</label><select id="f-txn" class="input"><option>New</option><option>Resale</option></select></div>
+        <div class="wide"><label for="f-amen">Amenities</label><input id="f-amen" class="input" maxlength="1000" placeholder="e.g. Lift, parking, security"><p class="form-help">Separate amenities with commas.</p></div>
+        <div class="wide"><label for="f-desc">Description</label><textarea id="f-desc" class="input" maxlength="5000" placeholder="What should customers know about this property?"></textarea></div>
+      </div>
+      <p class="form-help">Your verified broker contact details are linked to this listing automatically.</p>
+    </fieldset>
+    <button id="publish-property" class="btn btn-primary publish-button" type="submit"><i class="ph ph-plus-circle" aria-hidden="true"></i>Publish property</button>
+    <p id="result" class="form-feedback" role="status" aria-live="polite"></p>
+    <div id="property-success-actions" class="form-success-actions" hidden><a id="edit-created-property" class="btn btn-ghost">Edit listing</a><a id="manage-created-photos" class="btn btn-ghost">Manage photos</a><a href="/broker/listings" class="btn btn-primary">View my listings</a></div>
+  </form>
+</section>

@@ -92,7 +92,7 @@ def normalize_row(row: dict, broker_id: str | None = None) -> dict:
         "location": {
             "city": city,
             "state": STATE,
-            "area_name": address.split(",")[0].strip() if "," in address else address,
+            "area_name": str(row.get("area_name") or "").strip() or address.split(",")[0].strip(),
             "area_confidence": "approximate",
             "location_context": f"{ptype} located in {address}, {city}.",
         },

@@ -1960,6 +1960,8 @@ class NewProperty(BaseModel):
     furnishing: str | None = None
     address: str
     city: str = "Patna"
+    area_name: str | None = None
+    transaction_type: str = "New"
     amenities: str | None = None          # comma-separated
     broker_name: str | None = None
     broker_phone: str | None = None
@@ -2006,67 +2008,10 @@ async def broker_list_documents(property_id: str):
 
 @app.get("/broker/add", response_class=HTMLResponse)
 async def broker_add_page():
-    # Inline the add-property form inside the broker workspace
-    content = """
-<div class="page-sm" style="padding:0">
-<div class="card card-body">
-<div class="row"><div><label class="field-label">Property Type *</label>
-<select id="f-type" class="input"><option>Flat</option><option>Independent House</option><option>Villa</option><option>Builder Floor</option><option>Plot</option><option>Shop</option><option>Office</option></select></div>
-<div><label class="field-label">BHK *</label><input id="f-bhk" class="input" type="number" min="1" max="10" placeholder="3"></div></div>
-<div class="row"><div><label class="field-label">Price (₹) *</label><input id="f-price" class="input" type="number" placeholder="8500000"></div>
-<div><label class="field-label">Area (sqft)</label><input id="f-sqft" class="input" type="number" placeholder="1200"></div></div>
-<label class="field-label">Area / Locality *</label><input id="f-area" class="input" placeholder="Boring Road">
-<label class="field-label">Full Address</label><input id="f-addr" class="input" placeholder="Plot 42, Sector B, Boring Road">
-<label class="field-label">City</label><input id="f-city" class="input" value="Patna">
-<div class="row"><div><label class="field-label">Furnishing</label>
-<select id="f-furn" class="input"><option>Furnished</option><option>Semi-Furnished</option><option>Unfurnished</option></select></div>
-<div><label class="field-label">Transaction</label>
-<select id="f-txn" class="input"><option>New</option><option>Resale</option></select></div></div>
-<label class="field-label">Amenities (comma-separated)</label>
-<input id="f-amen" class="input" placeholder="Lift, Gym, Pool, Parking">
-<label class="field-label">Broker Name</label><input id="f-bname" class="input" placeholder="Your name">
-<label class="field-label">Broker Phone</label><input id="f-bphone" class="input" placeholder="9876543210">
-<label class="field-label">Description</label>
-<textarea id="f-desc" class="input" style="height:80px" placeholder="Describe the property..."></textarea>
-<div style="margin-top:16px;display:flex;gap:10px">
-<button class="btn btn-primary" onclick="addProp()">Add Property</button>
-</div>
-<div id="result" style="margin-top:10px;font-size:13px"></div>
-</div></div>"""
-    scripts = """<script>
-async function addProp(){
-  const t=tok();if(!t){toast('Enter broker token in sidebar','false');return;}
-  const amen=document.getElementById('f-amen').value.split(',').map(s=>s.trim()).filter(Boolean);
-  const body={token:t,
-    property_type:document.getElementById('f-type').value,
-    bhk:+document.getElementById('f-bhk').value||null,
-    price_inr:+document.getElementById('f-price').value||null,
-    area_sqft:+document.getElementById('f-sqft').value||null,
-    area_name:document.getElementById('f-area').value,
-    address:document.getElementById('f-addr').value,
-    city:document.getElementById('f-city').value||'Patna',
-    furnishing:document.getElementById('f-furn').value,
-    transaction_type:document.getElementById('f-txn').value,
-    amenities:amen,
-    broker_name:document.getElementById('f-bname').value,
-    broker_phone:document.getElementById('f-bphone').value,
-    description:document.getElementById('f-desc').value,
-  };
-  if(!body.price_inr||!body.area_name){toast('Price and Area are required','false');return;}
-  document.getElementById('result').innerHTML='<span style="color:#0891b2">Adding property + geocoding (may take 5-10s)…</span>';
-  const r=await fetch('/broker/property',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d=await r.json();
-  if(d.id||d.property_id){
-    const pid=d.id||d.property_id;
-    document.getElementById('result').innerHTML='<span style="color:#059669">✓ Property added! <a href="/broker/edit/'+pid+'">Edit details</a> · <a href="/broker/images/'+pid+'">Upload photos</a></span>';
-    toast('Property added successfully');
-  } else {
-    document.getElementById('result').innerHTML='<span style="color:#dc2626">Error: '+(d.detail||JSON.stringify(d))+'</span>';
-  }
-}
-</script>"""
-    return _broker_page("Add Property", content, active="ADD", scripts=scripts,
-        hdr_extra='<a href="/broker/listings" class="btn btn-ghost" style="font-size:12px;padding:7px 14px">My Listings</a>')
+    content = (_TEMPLATES_DIR / "broker_add.html").read_text(encoding="utf-8")
+    scripts = "<script>" + (_TEMPLATES_DIR.parent / "static" / "broker_add.js").read_text(encoding="utf-8") + "</script>"
+    return _broker_page("Add property", content, active="ADD", scripts=scripts,
+        hdr_extra='<a href="/broker/listings" class="btn btn-ghost">My listings</a>')
 
 
 @app.get("/broker/upload", response_class=HTMLResponse)
@@ -2324,8 +2269,7 @@ async def broker_listings_page():
     <option value="sold">Sold</option><option value="rented">Rented</option><option value="">All</option>
   </select>
   <input class="input" id="f-area" placeholder="Filter by area…" style="width:180px" oninput="load()">
-  <a href="/broker/add" class="btn btn-primary" style="margin-left:auto">+ Add Property</a>
-  <a href="/broker/upload" class="btn btn-ghost">Upload CSV</a>
+  <a href="/broker/upload" class="btn btn-ghost" style="margin-left:auto">Upload CSV</a>
 </div>
 <div id="count" style="font-size:13px;color:#64748b;margin-bottom:10px"></div>
 <div id="props"></div>
