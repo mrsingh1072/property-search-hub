@@ -132,7 +132,7 @@ window.fetch=async function(input,options={}){
 };
 window.addEventListener('DOMContentLoaded',async()=>{
   try{const response=await fetch('/broker/me');if(!response.ok)return;const staff=await response.json();document.querySelector('.su-name').textContent=staff.name;document.querySelector('.su-role').textContent=staff.role==='admin'?'ApnaGhar admin':'Verified broker';
-  if(staff.role==='admin'){const link=document.createElement('a');link.className='sb-link';link.href='/admin';link.textContent='Broker approvals';document.querySelector('.sb-nav').prepend(link);['/broker/add','/broker/upload'].forEach(path=>{const item=document.querySelector('a[href="'+path+'"]');if(item)item.hidden=true;});}}
+  if(staff.role==='admin'){['/broker/add','/broker/upload'].forEach(path=>{const item=document.querySelector('a[href="'+path+'"]');if(item)item.hidden=true;});}}
   catch(error){location.replace('/broker/login');}
   if(window.innerWidth<=768)document.getElementById('mob-menu').style.display='flex';
 });
