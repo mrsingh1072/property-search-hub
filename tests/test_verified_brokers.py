@@ -18,14 +18,22 @@ class Query:
         self.client, self.table, self.op, self.payload = client, table, op, payload
         self.filters = []
         self.maximum = None
-    def eq(self, key, value): self.filters.append(lambda row: row.get(key) == value); return self
+        self.offset = 0
+    def eq(self, key, value):
+        def read(row):
+            for field in key.replace('->>', '->').split('->'):
+                row = row.get(field) if isinstance(row, dict) else None
+            return row
+        self.filters.append(lambda row: read(row) == value); return self
     def in_(self, key, values): self.filters.append(lambda row: row.get(key) in values); return self
     def neq(self, key, value): self.filters.append(lambda row: row.get(key) != value); return self
     def order(self, *a, **k): return self
     def limit(self, maximum): self.maximum = maximum; return self
+    def range(self, start, end): self.offset = start; self.maximum = end - start + 1; return self
     def execute(self):
         rows = self.client.rows.setdefault(self.table, [])
         selected = [row for row in rows if all(f(row) for f in self.filters)]
+        selected = selected[self.offset:]
         if self.maximum is not None: selected = selected[:self.maximum]
         if self.op in {'insert', 'upsert'}:
             if self.client.fail_insert: raise RuntimeError('test database failure')

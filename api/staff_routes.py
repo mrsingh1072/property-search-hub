@@ -189,6 +189,16 @@ async def admin_dashboard_script():
                     media_type='application/javascript', headers={'Cache-Control': 'no-cache'})
 
 
+@router.get('/admin/overview')
+def admin_property_overview():
+    staff_auth.require_admin()
+    from api.admin_overview import property_overview
+    try:
+        return property_overview(staff_auth.service_client())
+    except Exception:
+        raise HTTPException(503, 'Property overview is unavailable. Please check the database connection and try again.')
+
+
 @router.get('/admin/brokers')
 def list_applications(status: str = ''):
     staff_auth.require_admin()

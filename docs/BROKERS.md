@@ -129,3 +129,17 @@ verification in the review dialog. Optional notes are stored in the existing
 review audit table. Rejecting or suspending an account uses the same protected
 review API. Counts and search cover at most the 500 most recent profiles; a notice
 appears if additional profiles are outside this view. No new migration is needed.
+
+### Property overview
+
+The admin dashboard also shows all Patna listing records, available listings,
+sold listings, rented-out listings, booked listings and off-market records.
+Available-to-buy/rent figures use the listing's transaction purpose; missing or
+unrecognised purposes stay unspecified rather than being assumed sales.
+
+Completed purchases/rentals come from `property_transactions` and are shown
+separately from current listing statuses. Records for deleted listings remain in
+completed-deal totals when their retained snapshot is in Patna. Locality totals
+use current property records, grouping case/whitespace variants and showing
+missing areas explicitly. Queries paginate through all matching records rather
+than stopping at the API's default row limit. No new migration is required.

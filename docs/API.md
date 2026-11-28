@@ -32,6 +32,7 @@ schema is at `/openapi.json`. The application source is `api/main.py`.
 | `POST /broker/auth` | Alias for broker code verification | Email and code; passwords rejected |
 | `GET /broker/me` | Current staff identity | Staff session |
 | `POST /admin/auth` | Admin username/password sign-in | Local environment credentials |
+| `GET /admin/overview` | Complete Patna listing counts, rental purpose, locality breakdown and completed-deal totals | Admin session |
 | `GET /admin/me` | Current administrator name and role | Admin session |
 | `GET /admin/brokers` | Up to 500 recent broker profiles, with `has_more` indicator | Admin session |
 | `GET /admin/brokers/{id}/reviews` | Latest 20 broker review audit entries | Admin session |

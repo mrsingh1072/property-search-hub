@@ -10,6 +10,21 @@
  function text(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value==null||value===''?'—':String(value);if(className)el.className=className;parent.appendChild(el);return el;}
  function date(value){if(!value)return 'Not reviewed';const parsed=new Date(value);return Number.isNaN(parsed.getTime())?'Not reviewed':parsed.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});}
  function field(parent,label,value){const el=document.createElement('div');el.className='field';text(el,'span',label,'field-label');text(el,'span',value);parent.appendChild(el);}
+ let inventoryVersion=0;
+ const inventoryFields={'property-total':'total','property-available':'available','property-sold':'sold','property-rented':'rented','property-for-sale':'available_for_sale','property-for-rent':'available_for_rent','property-unspecified':'available_unspecified','property-booked':'booked','property-off-market':'off_market'};
+ async function loadInventory(){
+  const request=++inventoryVersion;get('overview-refresh').disabled=true;get('property-error').hidden=true;get('inventory-detail').hidden=true;get('property-panels').hidden=true;get('overview-updated').textContent='Loading property overview…';
+  Object.keys(inventoryFields).forEach(id=>get(id).textContent='—');get('completed-purchases').textContent='—';get('completed-rentals').textContent='—';get('area-rows').replaceChildren();
+  try{
+   const data=await api('/admin/overview');if(request!==inventoryVersion)return;
+   Object.entries(inventoryFields).forEach(([id,key])=>get(id).textContent=Number(data.listings[key]).toLocaleString('en-IN'));
+   get('completed-purchases').textContent=Number(data.completed.purchases).toLocaleString('en-IN');get('completed-rentals').textContent=Number(data.completed.rentals).toLocaleString('en-IN');
+   (data.areas||[]).forEach(area=>{const row=document.createElement('tr');text(row,'td',area.area);['total','available','sold','rented'].forEach(key=>text(row,'td',Number(area[key]).toLocaleString('en-IN')));get('area-rows').appendChild(row);});
+   get('areas-empty').hidden=!!data.areas.length;get('area-scroll').hidden=!data.areas.length;get('inventory-detail').hidden=false;get('property-panels').hidden=false;
+   get('overview-updated').textContent='Updated '+date(data.updated_at)+' · '+data.city;
+  }catch(error){if(request!==inventoryVersion)return;get('property-error-message').textContent=error.message;get('property-error').hidden=false;get('overview-updated').textContent='';}
+  finally{if(request===inventoryVersion)get('overview-refresh').disabled=false;}
+ }
  function summary(){get('count-total').textContent=brokers.length;Object.keys(labels).forEach(key=>get('count-'+key).textContent=brokers.filter(b=>b.approval_status===key).length);}
  async function showHistory(broker,button,container){
   if(!container.hidden){container.hidden=true;button.setAttribute('aria-expanded','false');return;}
@@ -55,10 +70,11 @@
   catch(error){get('review-error').textContent=error.message;}
   finally{busy=false;get('review-submit').disabled=false;get('review-cancel').disabled=false;}
  };
+ get('overview-refresh').onclick=()=>{loadInventory();load();};get('property-retry').onclick=loadInventory;
  get('review-cancel').onclick=()=>{if(!busy)dialog.close();};dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
  status.onchange=render;search.oninput=render;get('refresh').onclick=load;get('retry').onclick=load;
  document.querySelectorAll('.summary-card').forEach(button=>{button.onclick=()=>{status.value=button.dataset.status;render();};});
  get('logout').onclick=async()=>{try{await api('/admin/logout',{method:'POST'});}finally{localStorage.removeItem('btok');location.replace('/admin/login');}};
  api('/admin/me').then(staff=>get('admin-identity').textContent=staff.name||'Administrator').catch(()=>{});
- load();
+ loadInventory();load();
 })();
