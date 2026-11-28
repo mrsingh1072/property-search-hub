@@ -1906,10 +1906,6 @@ async def broker_mark_sold(property_id: str, req: PropertySold):
 @app.get("/broker", response_class=HTMLResponse)
 async def broker_dashboard():
     content = """
-<section class="dashboard-intro" aria-labelledby="workspace-welcome">
-  <div><h2 id="workspace-welcome">A clearer view of your business</h2><p>Keep your listings up to date, follow up with customers and plan your next property visit.</p></div>
-  <span class="workspace-badge"><i class="ph ph-seal-check" aria-hidden="true"></i> Verified broker workspace</span>
-</section>
 <section class="dashboard-stats" id="stats" aria-label="Business summary" aria-live="polite"><p>Loading your summary…</p></section>
 <nav class="dashboard-actions" aria-label="Quick actions">
   <a class="workspace-action" href="/broker/listings"><span class="action-icon"><i class="ph ph-house-line" aria-hidden="true"></i></span><span><strong>Manage listings</strong><small>Update your properties and availability</small></span><span class="action-arrow" aria-hidden="true">→</span></a>
