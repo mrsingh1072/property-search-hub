@@ -29,10 +29,13 @@
   if(!visible.length){const empty=document.createElement('div');empty.className='empty';text(empty,'h3',query?'No matching brokers':status.value==='pending'?'No pending applications':'No brokers with this status');text(empty,'p',query?'Try a different name, email or phone number, or select another account status.':status.value==='pending'?'New broker applications will appear here for verification. Use the status cards above to review existing accounts.':'Change the status filter to review other broker accounts.');list.appendChild(empty);return;}
   visible.forEach(broker=>list.appendChild(card(broker)));
  }
- async function load(){
-  const request=++version;loading=true;brokers=[];list.replaceChildren();get('refresh').disabled=true;get('load-error').hidden=true;get('limit-notice').hidden=true;message.textContent='Loading broker accounts…';['total',...Object.keys(labels)].forEach(key=>get('count-'+key).textContent='—');
-  try{const data=await api('/admin/brokers');if(request!==version)return;brokers=data.brokers||[];get('limit-notice').hidden=!data.has_more;summary();loading=false;render();}
-  catch(error){if(request!==version)return;message.textContent='';get('load-error-message').textContent=error.message;get('load-error').hidden=false;}
+ async function load(background=false){
+  const quiet=background===true;if(quiet&&loading)return;
+  const recover=!get('load-error').hidden||list.children.length===0;
+  const request=++version;loading=true;get('refresh').disabled=true;get('load-error').hidden=true;
+  if(!quiet){brokers=[];list.replaceChildren();get('limit-notice').hidden=true;message.textContent='Loading broker accounts…';['total',...Object.keys(labels)].forEach(key=>get('count-'+key).textContent='—');}
+  try{const data=await api('/admin/brokers');if(request!==version)return;const next=data.brokers||[],changed=JSON.stringify(next)!==JSON.stringify(brokers);brokers=next;get('limit-notice').hidden=!data.has_more;summary();loading=false;if(!quiet||changed||recover)render();}
+  catch(error){if(request!==version)return;brokers=[];list.replaceChildren();['total',...Object.keys(labels)].forEach(key=>get('count-'+key).textContent='—');message.textContent='';get('load-error-message').textContent=error.message;get('load-error').hidden=false;}
   finally{if(request===version){loading=false;get('refresh').disabled=false;}}
  }
  function openReview(broker,action){
@@ -45,11 +48,12 @@
  get('review-form').onsubmit=async event=>{
   event.preventDefault();if(!selected||busy||!get('review-form').reportValidity())return;busy=true;get('review-submit').disabled=true;get('review-cancel').disabled=true;get('review-error').textContent='';
   const {broker,action}=selected;
-  try{await api('/admin/brokers/'+encodeURIComponent(broker.id)+'/review',{method:'POST',body:JSON.stringify({action,note:get('review-note').value.trim()})});dialog.close();await load();}
+  try{await api('/admin/brokers/'+encodeURIComponent(broker.id)+'/review',{method:'POST',body:JSON.stringify({action,note:get('review-note').value.trim()})});window.ApnaGharAdmin.notifyBrokerUpdate();dialog.close();await load();}
   catch(error){get('review-error').textContent=error.message;}
   finally{busy=false;get('review-submit').disabled=false;get('review-cancel').disabled=false;}
  };
  get('review-cancel').onclick=()=>{if(!busy)dialog.close();};dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
  status.onchange=render;search.oninput=render;get('refresh').onclick=load;get('retry').onclick=load;
  document.querySelectorAll('.summary-card').forEach(button=>{button.onclick=()=>{status.value=button.dataset.status;render();};});
+ window.ApnaGharAdmin.watchBrokerUpdates(()=>load(true),()=>!loading&&!busy&&!dialog.open);
  load();})();

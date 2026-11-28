@@ -65,9 +65,9 @@ def apply_broker(payload: BrokerApplication, request: Request):
     client = staff_auth.service_client()
     try:
         if client.table('brokers').select('id').eq('email', email).limit(1).execute().data:
-            raise HTTPException(409, 'An application or account already exists. Contact ApnaGhar admin.')
+            raise HTTPException(409, 'An application or broker account already uses this email or phone. No new application was submitted. Sign in with your broker email, or use different details for a new application.')
         if client.table('brokers').select('id').eq('phone', phone).limit(1).execute().data:
-            raise HTTPException(409, 'An application or account already exists. Contact ApnaGhar admin.')
+            raise HTTPException(409, 'An application or broker account already uses this email or phone. No new application was submitted. Sign in with your broker email, or use different details for a new application.')
     except HTTPException:
         raise
     except Exception:
@@ -92,7 +92,7 @@ def apply_broker(payload: BrokerApplication, request: Request):
             except Exception:
                 pass
         raise HTTPException(400, 'Could not submit application. Check your details or contact ApnaGhar admin.')
-    return {'ok': True, 'status': 'pending', 'message': 'Application submitted. ApnaGhar admin must verify and approve your account before you can sign in.'}
+    return {'ok': True, 'status': 'pending', 'application_id': row['id'], 'message': 'Application submitted. ApnaGhar admin must verify and approve your account before you can sign in.'}
 
 
 class BrokerOtpRequest(BaseModel):

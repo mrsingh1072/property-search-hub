@@ -150,3 +150,17 @@ completed-deal totals when their retained snapshot is in Patna. Locality totals
 use current property records, grouping case/whitespace variants and showing
 missing areas explicitly. Queries paginate through all matching records rather
 than stopping at the API's default row limit. No new migration is required.
+
+### Application visibility and duplicate details
+
+A successful application returns HTTP 201 with an application reference and creates
+one pending, inactive profile. Reusing an existing broker email or phone returns
+HTTP 409: no new application is submitted and an existing approval is preserved.
+Approved brokers should sign in rather than apply again. New brokers need their
+own unique email and phone.
+
+The admin Overview and Brokers pages refresh on focus/visibility changes and
+successful same-browser application/review events. While visible, they also check
+for updates every 30 seconds. Broker lists do not refresh while a review dialog
+is open or being submitted. Active search/status filters are preserved; choose
+Pending to view new applications.
