@@ -19,6 +19,7 @@ class Query:
         self.filters = []
         self.maximum = None
         self.offset = 0
+        self.count_requested = False
     def eq(self, key, value):
         def read(row):
             for field in key.replace('->>', '->').split('->'):
@@ -33,6 +34,7 @@ class Query:
     def execute(self):
         rows = self.client.rows.setdefault(self.table, [])
         selected = [row for row in rows if all(f(row) for f in self.filters)]
+        matched_count = len(selected)
         selected = selected[self.offset:]
         if self.maximum is not None: selected = selected[:self.maximum]
         if self.op in {'insert', 'upsert'}:
@@ -47,12 +49,13 @@ class Query:
             for row in selected: row.update(copy.deepcopy(self.payload))
         if self.op == 'delete':
             self.client.rows[self.table] = [row for row in rows if row not in selected]
-        return NS(data=copy.deepcopy(selected))
+        return NS(data=copy.deepcopy(selected), count=matched_count if self.count_requested else None)
 
 
 class Table:
     def __init__(self, client, name): self.client, self.name = client, name
-    def select(self, *a, **k): return Query(self.client, self.name)
+    def select(self, *a, **k):
+        query = Query(self.client, self.name); query.count_requested = k.get('count') == 'exact'; return query
     def insert(self, data, **k): return Query(self.client, self.name, 'insert', data)
     def upsert(self, data, **k): return Query(self.client, self.name, 'upsert', data)
     def update(self, data, **k): return Query(self.client, self.name, 'update', data)

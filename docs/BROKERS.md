@@ -119,16 +119,23 @@ an erroneous record; cancellation/refund workflows are outside this feature.
 
 ## Admin Hub dashboard
 
-`/admin` is dedicated to broker access management. Its header contains the admin
-identity and sign-out action; it does not link to the broker console or customer
-workspace. The dashboard includes status totals, search by name/email/phone/agency,
-status filters, verification details and the latest 20 review records per broker.
+The admin workspace has a shared navbar and three separate pages:
+
+- `/admin`: compact Overview with key property totals, exact pending/approved
+  broker counts and links to the detailed workspaces.
+- `/admin/properties`: listing availability, sale/rental purpose, completed-deal
+  records and the locality breakdown.
+- `/admin/brokers/manage`: broker status cards, search, verification details,
+  review history and approval/rejection/suspension/reactivation controls.
+
+Each page loads only its own UI and data. The account menu shows the administrator
+name and sign-out action. It does not link to broker or customer consoles.
 
 Approval/reactivation requires the administrator to confirm identity and contact
 verification in the review dialog. Optional notes are stored in the existing
-review audit table. Rejecting or suspending an account uses the same protected
-review API. Counts and search cover at most the 500 most recent profiles; a notice
-appears if additional profiles are outside this view. No new migration is needed.
+review audit table. Counts/search in the broker directory cover the 500 most
+recent profiles, with a notice if more exist. Home pending/approved totals use
+exact database counts across all profiles. No new migration is needed.
 
 ### Property overview
 

@@ -9,7 +9,7 @@ class AdminDashboardTests(unittest.TestCase):
  admin_headers=fixture.VerifiedBrokerTests.admin_headers
  get_user=fixture.VerifiedBrokerTests.get_user
  def test_admin_dashboard_does_not_link_to_cross_role_consoles(self):
-  response=self.client.get('/admin',headers=self.admin_headers())
+  response=self.client.get('/admin/brokers/manage',headers=self.admin_headers())
   self.assertEqual(response.status_code,200)
   self.assertNotIn('Broker console',response.text)
   self.assertNotIn('Customer view',response.text)

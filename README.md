@@ -62,6 +62,7 @@ configuration until database and AI settings are present.
 | My Properties | http://127.0.0.1:8000/my-properties |
 | Broker application | http://127.0.0.1:8000/broker/apply |
 | Admin login | http://127.0.0.1:8000/admin/login |
+| Admin Hub | http://127.0.0.1:8000/admin |
 | Broker login | http://127.0.0.1:8000/broker/login |
 | Interactive API docs | http://127.0.0.1:8000/docs |
 | Process health | http://127.0.0.1:8000/health |

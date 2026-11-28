@@ -171,10 +171,42 @@ def admin_sign_in(payload: Credentials, request: Request, response: Response):
     return {'token': token, 'role': 'admin'}
 
 
+def _admin_page(template, active, title, script):
+    staff_auth.require_admin()
+    page = (TEMPLATES / 'admin_base.html').read_text(encoding='utf-8')
+    page = page.replace('{{TITLE}}', title).replace('{{CONTENT}}', (TEMPLATES / template).read_text(encoding='utf-8'))
+    for name in ('overview', 'properties', 'brokers'):
+        page = page.replace('{{' + name.upper() + '_ACTIVE}}', 'active' if name == active else '')
+        page = page.replace('{{' + name.upper() + '_CURRENT}}', 'aria-current="page"' if name == active else '')
+    page = page.replace('{{PAGE_SCRIPT}}', '/static/admin/' + script)
+    return HTMLResponse(page)
+
+
 @router.get('/admin', response_class=HTMLResponse)
 async def admin_page():
-    staff_auth.require_admin()
-    return HTMLResponse((TEMPLATES / 'admin_brokers.html').read_text(encoding='utf-8'))
+    return _admin_page('admin_home.html', 'overview', 'Overview', 'home.js')
+
+
+@router.get('/admin/properties', response_class=HTMLResponse)
+async def admin_properties_page():
+    return _admin_page('admin_properties.html', 'properties', 'Properties', 'properties.js')
+
+
+@router.get('/admin/brokers/manage', response_class=HTMLResponse)
+async def admin_brokers_page():
+    return _admin_page('admin_brokers.html', 'brokers', 'Brokers', 'brokers.js')
+
+
+@router.get('/static/admin/{asset}')
+async def admin_ui_asset(asset: str):
+    assets = {'styles.css': ('admin.css', 'text/css'), 'common.js': ('admin_common.js', 'application/javascript'),
+              'home.js': ('admin_dashboard.js', 'application/javascript'), 'properties.js': ('admin_properties.js', 'application/javascript'),
+              'brokers.js': ('admin_brokers.js', 'application/javascript')}
+    if asset not in assets:
+        raise HTTPException(404, 'Asset not found')
+    filename, media_type = assets[asset]
+    return Response((Path(__file__).parent / 'static' / filename).read_text(encoding='utf-8'),
+                    media_type=media_type, headers={'Cache-Control': 'no-cache'})
 
 
 @router.get('/admin/me')
@@ -187,6 +219,16 @@ def admin_identity():
 async def admin_dashboard_script():
     return Response((Path(__file__).parent / 'static' / 'admin_dashboard.js').read_text(encoding='utf-8'),
                     media_type='application/javascript', headers={'Cache-Control': 'no-cache'})
+
+
+@router.get('/admin/summary')
+def admin_home_summary():
+    staff_auth.require_admin()
+    from api.admin_overview import admin_summary
+    try:
+        return admin_summary(staff_auth.service_client())
+    except Exception:
+        raise HTTPException(503, 'Admin overview is unavailable. Please try again.')
 
 
 @router.get('/admin/overview')
