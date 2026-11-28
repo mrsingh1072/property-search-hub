@@ -33,6 +33,11 @@ label{display:block;font-size:12.5px;font-weight:600;color:var(--soft);margin:0 
 input{width:100%;padding:12px 13px 12px 40px;border:1.5px solid var(--line);border-radius:12px;
   font-size:15px;font-family:inherit;outline:none;background:#fff;transition:border-color .15s,box-shadow .15s}
 input:focus{border-color:var(--emerald);background:#fff;box-shadow:0 0 0 3px rgba(15,122,82,.14)}
+.password-field input{padding-right:66px}
+.password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);min-width:54px;min-height:40px;padding:6px;border:0;border-radius:8px;background:transparent;color:var(--emerald);font:600 12px 'General Sans',system-ui,sans-serif;cursor:pointer}
+.password-toggle:hover{background:var(--emerald-lt)}
+.password-toggle:focus-visible{outline:2px solid var(--emerald);outline-offset:1px}
+#password::-ms-reveal{display:none}
 #otp{letter-spacing:6px;text-align:center;font-size:18px;padding-left:13px}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--emerald);color:#fff;
   font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
@@ -59,14 +64,25 @@ input:focus{border-color:var(--emerald);background:#fff;box-shadow:0 0 0 3px rgb
     <div class="field"><i class="ph ph-user" aria-hidden="true"></i>
       <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="Enter your admin username" required autofocus></div>
     <label for="password">Admin password</label>
-    <div class="field"><i class="ph ph-lock-key" aria-hidden="true"></i>
-      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Enter your password" required></div>
+    <div class="field password-field"><i class="ph ph-lock-key" aria-hidden="true"></i>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Enter your password" required>
+      <button class="password-toggle" id="toggle-password" type="button" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button>
+    </div>
     <button class="btn" id="submit" type="submit"><i class="ph ph-sign-in" aria-hidden="true"></i> Sign in to Admin Hub</button>
   </form>
   <p class="msg" id="message" role="status" aria-live="polite"></p>
   <div class="foot"><a href="/" style="color:var(--soft);font-weight:500">← Back to home</a></div>
 </main>
 <script>
+const passwordInput=document.getElementById('password');
+const passwordToggle=document.getElementById('toggle-password');
+passwordToggle.addEventListener('click',()=>{
+  const show=passwordInput.type==='password';
+  passwordInput.type=show?'text':'password';
+  passwordToggle.textContent=show?'Hide':'Show';
+  passwordToggle.setAttribute('aria-label',show?'Hide password':'Show password');
+  passwordToggle.setAttribute('aria-pressed',String(show));
+});
 document.getElementById('login').addEventListener('submit',async event=>{
   event.preventDefault();
   const button=document.getElementById('submit'),message=document.getElementById('message');
