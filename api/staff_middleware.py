@@ -1,5 +1,6 @@
 """Enforce staff identity and ownership before private routes run."""
 import asyncio
+import os
 import re
 from urllib.parse import urlparse
 
@@ -42,6 +43,24 @@ def check_ownership(path, principal):
             raise HTTPException(404, 'Resource not found')
 
 
+def allowed_staff_origin(origin, request_url):
+    """Allow the backend itself and one explicit public frontend, never arbitrary proxies."""
+    def canonical(value):
+        parsed = urlparse(value)
+        if (parsed.scheme not in {'http', 'https'} or not parsed.hostname
+                or parsed.username or parsed.password or parsed.path not in ('', '/')
+                or parsed.query or parsed.fragment):
+            return None
+        try:
+            port = parsed.port or (443 if parsed.scheme == 'https' else 80)
+        except ValueError:
+            return None
+        return parsed.scheme, parsed.hostname.lower(), port
+    target = canonical(origin)
+    allowed = {canonical(request_url), canonical(os.environ.get('PUBLIC_BASE_URL', ''))}
+    return target is not None and target in allowed
+
+
 class StaffAccessMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         path = request.url.path.rstrip('/') or '/'
@@ -69,7 +88,7 @@ class StaffAccessMiddleware(BaseHTTPMiddleware):
                 raise HTTPException(403, 'ApnaGhar admin access required')
             if request.method not in {'GET', 'HEAD', 'OPTIONS'} and request.cookies.get(staff_auth.COOKIE_NAME):
                 origin = request.headers.get('origin')
-                if origin and urlparse(origin).netloc != request.url.netloc:
+                if origin and not allowed_staff_origin(origin, str(request.base_url)):
                     raise HTTPException(403, 'Cross-origin staff request denied')
             await asyncio.to_thread(check_ownership, path, principal)
             handle = current_staff.set(principal)

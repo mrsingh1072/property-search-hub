@@ -970,7 +970,7 @@ async def broker_image_manager(property_id: str):
 <div id="img-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px"></div>
 <div id="img-st" style="margin-top:10px;font-size:13px;color:#059669"></div>
 """
-    scripts = f"""<script>
+    scripts = rf"""<script>
 const PID='{pid}';
 async function loadImgs(){{
   const r=await fetch('/properties/'+PID+'/images');const d=await r.json();
